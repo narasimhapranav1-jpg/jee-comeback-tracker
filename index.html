@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>JEE Comeback 2027 Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d31;--panel2:#1d2942;--text:#eef2ff;--muted:#aab6d0;--accent:#9b8cff;--green:#51d6a2;--line:#2b3854}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#111a31,#090d18 60%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 17px 16px;position:sticky;top:0;background:#0b1020ee;backdrop-filter:blur(12px);z-index:3;border-bottom:1px solid var(--line)}
+h1{font-size:22px;margin:0 0 5px}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 9px}.muted{color:var(--muted);font-size:13px}
+main{max-width:760px;margin:auto;padding:14px 13px 40px}.hero,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:13px}
+.hero{background:linear-gradient(135deg,#282653,#172d47)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px}.stat{background:#101a2c99;padding:10px;border-radius:12px}.stat b{display:block;font-size:20px}
+.progress{height:9px;background:#303b55;border-radius:99px;overflow:hidden;margin:9px 0}.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--green));width:0}
+nav{display:flex;gap:7px;overflow:auto;padding:11px 13px;max-width:760px;margin:auto}nav button{white-space:nowrap}
+button,.btn{background:var(--accent);color:#111329;border:0;border-radius:10px;padding:10px 13px;font-weight:700;cursor:pointer}button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.danger{background:#713747;color:#fff}
+input,select,textarea{width:100%;background:#0e1729;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit;margin:5px 0 10px}
+label{display:block;color:var(--muted);font-size:13px;margin-top:8px}.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}.check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #27334a}.check input{width:18px;margin:2px 0;flex:none}.check span{flex:1}
+.chapter{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #27334a}.chapter small{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px 5px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted)}
+.hidden{display:none!important}.tab{display:none}.tab.active{display:block}.pill{font-size:11px;background:#30345b;color:#dcd7ff;padding:4px 8px;border-radius:99px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+</style>
+
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111827">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.log('Offline setup unavailable:', err));
+  });
+}
+</script>
+
+</head>
+<body>
+<header><h1>🚀 JEE Comeback 2027</h1><div class="muted">Your offline study, mock-test & fitness tracker</div></header>
+<nav>
+<button class="secondary" onclick="show('home')">Overview</button>
+<button class="secondary" onclick="show('daily')">Daily</button>
+<button class="secondary" onclick="show('maths')">Maths</button>
+<button class="secondary" onclick="show('chapters')">PCM Chapters</button>
+<button class="secondary" onclick="show('mocks')">Mock Tests</button>
+<button class="secondary" onclick="show('fitness')">Fitness</button>
+</nav>
+<main>
+<section id="home" class="tab active">
+<div class="hero"><div class="pill">SESSION 1 • 2027</div><h2 style="font-size:23px;margin-top:10px">Small steps. Every day.</h2><div class="muted">Plan window: 26 Nov 2026 – 19 Jan 2027</div>
+<div class="stats"><div class="stat"><b id="daysLeft">—</b><span class="muted">days to Jan 20</span></div><div class="stat"><b id="tasksDone">0/8</b><span class="muted">today's habits</span></div><div class="stat"><b id="mockCount">0</b><span class="muted">mocks logged</span></div></div>
+</div>
+<div class="card"><h2>Today's progress</h2><div class="progress"><span id="todayBar"></span></div><div class="muted" id="todayPct">0% complete</div><p class="muted">Study baseline: Maths 75 min • Chemistry 30 min • Physics 15 min. Adjust to your coaching tests and homework.</p></div>
+<div class="card"><h2>Quick actions</h2><div class="row"><button onclick="show('daily')">Update today</button><button class="secondary" onclick="show('mocks')">Log a mock</button></div></div>
+<div class="card"><h2>Backup your data</h2><p class="muted">Export a backup regularly so you can restore your tracker if browser data is cleared.</p><div class="row"><button onclick="backup()">Export backup</button><button class="secondary" onclick="document.getElementById('restoreFile').click()">Import backup</button></div><input id="restoreFile" type="file" accept="application/json" class="hidden" onchange="restore(event)"></div>
+</section>
+<section id="daily" class="tab">
+<div class="card"><h2>Daily checklist</h2><label for="dayDate">Choose date</label><input type="date" id="dayDate" min="2026-11-26" max="2027-01-19" onchange="renderDaily()"><div id="dailyChecks"></div><label for="dailyNote">Today's note / main doubt</label><textarea id="dailyNote" rows="3" placeholder="What did I learn? What should I fix tomorrow?" onchange="saveNote()"></textarea><button class="secondary" onclick="clearDay()">Clear this day's checks</button></div>
+</section>
+<section id="maths" class="tab">
+<div class="card"><h2>Mathematics progress 📐</h2><p class="muted">Track learning and question-solving separately. Mark a chapter done only when you can solve questions independently.</p><div id="mathList"></div></div>
+<div class="card"><h2>Maths practice log</h2><label>Date</label><input type="date" id="mathDate"><div class="row"><div><label>Questions attempted</label><input type="number" id="mathAttempt" min="0"></div><div><label>Correct</label><input type="number" id="mathCorrect" min="0"></div></div><label>Main error type</label><select id="mathError"><option>Concept gap</option><option>Application problem</option><option>Formula forgotten</option><option>Calculation error</option><option>Time management</option><option>None</option></select><button onclick="addMathLog()">Save practice</button><div id="mathLogs"></div></div>
+</section>
+<section id="chapters" class="tab">
+<div class="card"><h2>PCM chapter tracker</h2><p class="muted">Choose the status that reflects what you can personally do, not only what coaching has taught.</p><div id="allChapters"></div></div>
+</section>
+<section id="mocks" class="tab">
+<div class="card"><h2>Mock test record</h2><label>Date</label><input type="date" id="mockDate"><div class="row"><div><label>Physics /100</label><input type="number" id="mPhy" min="0" max="100"></div><div><label>Chemistry /100</label><input type="number" id="mChem" min="0" max="100"></div><div><label>Maths /100</label><input type="number" id="mMath" min="0" max="100"></div></div><div class="row"><div><label>Correct</label><input type="number" id="mCorrect" min="0"></div><div><label>Incorrect</label><input type="number" id="mWrong" min="0"></div><div><label>Unattempted</label><input type="number" id="mBlank" min="0"></div></div><label>What went wrong / next action</label><textarea id="mNote" rows="2" placeholder="e.g. revise ionic equilibrium; improve Maths selection"></textarea><button onclick="addMock()">Save mock</button></div>
+<div class="card"><h2>Mock history</h2><div id="mockHistory"></div></div>
+</section>
+<section id="fitness" class="tab">
+<div class="card"><h2>Fitness & recovery 💪</h2><p class="muted">Keep training supportive and sustainable during exam preparation.</p><label>Date</label><input type="date" id="fitDate"><div class="check"><input type="checkbox" id="fitTrain"><span>Completed planned strength / calisthenics session</span></div><div class="check"><input type="checkbox" id="fitMove"><span>Light movement / mobility</span></div><div class="check"><input type="checkbox" id="fitRest"><span>Prioritised recovery today</span></div><label>Notes</label><textarea id="fitNote" rows="2" placeholder="Energy, exercise or recovery notes"></textarea><button onclick="saveFitness()">Save fitness log</button><div id="fitHistory"></div></div>
+</section>
+<footer>Offline-first tracker • Data stays in this browser on this device</footer>
+</main>
+<script>
+const KEY='jeeComeback2027_v1';
+const tasks=['Maths study block (75 min target)','Chemistry study block (30 min target)','Physics study block (15 min target)','Independent question practice','Reviewed mistakes / error notebook','Revised formulas or NCERT','Planned fitness or recovery','Protected sleep'];
+const maths=['Matrices','Determinants','Trigonometry','Functions','Limits','Continuity & Differentiability','Applications of Derivatives','Indefinite Integration','Definite Integration','Area Under Curves','Vector Algebra','3D Geometry','Binomial Theorem','Sequences & Series','Probability','Statistics'];
+const chapters={Maths:maths,Physics:['Units & Measurements','Kinematics','Laws of Motion','Work, Energy & Power','Circular Motion','Centre of Mass','Rotational Motion','SHM','Waves','Electrostatics','Capacitance','Current Electricity','Magnetism','EMI & AC','Ray Optics','Wave Optics','Dual Nature','Atoms & Nuclei','Semiconductors'],Chemistry:['Mole Concept','Atomic Structure','Periodic Classification','Chemical Bonding','Thermodynamics','Chemical Equilibrium','Ionic Equilibrium','Redox Reactions','Solutions','Electrochemistry','Chemical Kinetics','GOC','Isomerism','Hydrocarbons','Coordination Compounds','d- & f-Block','p-Block','Organic reactions & functional groups']};
+let data=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{daily:{},chapters:{},mocks:[],mathLogs:[],fitness:{}}}catch(e){return {daily:{},chapters:{},mocks:[],mathLogs:[],fitness:{}}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));updateHome()}
+function today(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function show(id){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');if(id==='daily')renderDaily();if(id==='maths')renderMaths();if(id==='chapters')renderChapters();if(id==='mocks')renderMocks();if(id==='fitness')renderFitness()}
+function updateHome(){let d=data.daily[today()]||{};let n=tasks.filter((_,i)=>d[i]).length;document.getElementById('tasksDone').textContent=n+'/8';document.getElementById('todayBar').style.width=(n/8*100)+'%';document.getElementById('todayPct').textContent=Math.round(n/8*100)+'% complete';document.getElementById('mockCount').textContent=data.mocks.length;let diff=Math.ceil((new Date('2027-01-20T00:00:00')-new Date())/86400000);document.getElementById('daysLeft').textContent=Math.max(0,diff)}
+function renderDaily(){let el=document.getElementById('dayDate');if(!el.value)el.value=today();let date=el.value,d=data.daily[date]||{};document.getElementById('dailyChecks').innerHTML=tasks.map((t,i)=>`<label class="check"><input type="checkbox" ${d[i]?'checked':''} onchange="setTask('${date}',${i},this.checked)"><span>${t}</span></label>`).join('');document.getElementById('dailyNote').value=d.note||''}
+function setTask(date,i,v){data.daily[date]=data.daily[date]||{};data.daily[date][i]=v;save();renderDaily()}
+function saveNote(){let date=document.getElementById('dayDate').value;data.daily[date]=data.daily[date]||{};data.daily[date].note=document.getElementById('dailyNote').value;save()}
+function clearDay(){let date=document.getElementById('dayDate').value;if(confirm('Clear checks and note for '+date+'?')){delete data.daily[date];save();renderDaily()}}
+function chapterHTML(subject,list){return list.map(c=>{let key=subject+'|'+c,s=data.chapters[key]||'Not started';return `<div class="chapter"><div><b>${c}</b><br><small>${subject}</small></div><select aria-label="${c} status" onchange="setChapter('${key.replace(/'/g,"\\'")}',this.value)"><option ${s==='Not started'?'selected':''}>Not started</option><option ${s==='Learning'?'selected':''}>Learning</option><option ${s==='Practising'?'selected':''}>Practising</option><option ${s==='Revision'?'selected':''}>Revision</option><option ${s==='PYQs independently'?'selected':''}>PYQs independently</option></select></div>`}).join('')}
+function setChapter(k,v){data.chapters[k]=v;save()}
+function renderMaths(){document.getElementById('mathList').innerHTML=chapterHTML('Maths',maths);document.getElementById('mathLogs').innerHTML=data.mathLogs.slice().reverse().slice(0,8).map(x=>`<p class="muted">${x.date}: ${x.correct}/${x.attempt} correct • ${x.error}</p>`).join('')||'<p class="muted">No practice entries yet.</p>'}
+function renderChapters(){document.getElementById('allChapters').innerHTML=Object.entries(chapters).map(([s,l])=>`<h3 style="margin-top:15px">${s}</h3>${chapterHTML(s,l)}`).join('')}
+function addMathLog(){let a=+mathAttempt.value,c=+mathCorrect.value;if(!mathDate.value||c>a||a<0){alert('Check the date and question counts.');return}data.mathLogs.push({date:mathDate.value,attempt:a,correct:c,error:mathError.value});save();renderMaths();mathAttempt.value='';mathCorrect.value=''}
+function addMock(){let vals=['mPhy','mChem','mMath'].map(id=>+document.getElementById(id).value);if(!mockDate.value||vals.some(v=>v<0||v>100)){alert('Enter a date and subject marks from 0 to 100.');return}data.mocks.push({date:mockDate.value,phy:vals[0],chem:vals[1],math:vals[2],total:vals.reduce((a,b)=>a+b,0),correct:+mCorrect.value,wrong:+mWrong.value,blank:+mBlank.value,note:mNote.value});save();renderMocks();['mPhy','mChem','mMath','mCorrect','mWrong','mBlank','mNote'].forEach(id=>document.getElementById(id).value='')}
+function renderMocks(){document.getElementById('mockHistory').innerHTML=data.mocks.slice().reverse().map(x=>`<div class="chapter"><div><b>${x.date} • ${x.total}/300</b><br><small>P ${x.phy} · C ${x.chem} · M ${x.math}<br>${x.correct} correct · ${x.wrong} incorrect · ${x.blank} unattempted<br>${x.note||''}</small></div><button class="danger" onclick="deleteMock('${x.date}',${data.mocks.indexOf(x)})">Delete</button></div>`).join('')||'<p class="muted">No mock tests logged yet.</p>'}
+function deleteMock(date,i){if(confirm('Delete this mock entry?')){data.mocks.splice(i,1);save();renderMocks()}}
+function saveFitness(){let d=fitDate.value;if(!d){alert('Choose a date.');return}data.fitness[d]={train:fitTrain.checked,move:fitMove.checked,rest:fitRest.checked,note:fitNote.value};save();renderFitness()}
+function renderFitness(){if(!fitDate.value)fitDate.value=today();let x=data.fitness[fitDate.value]||{};fitTrain.checked=!!x.train;fitMove.checked=!!x.move;fitRest.checked=!!x.rest;fitNote.value=x.note||'';document.getElementById('fitHistory').innerHTML=Object.entries(data.fitness).sort().reverse().slice(0,7).map(([d,x])=>`<p class="muted">${d}: ${[x.train&&'Strength',x.move&&'Movement',x.rest&&'Recovery'].filter(Boolean).join(' • ')||'No activity logged'} ${x.note?'— '+x.note:''}</p>`).join('')}
+function backup(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jee-comeback-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.daily||!x.chapters||!x.mocks)throw 0;data=x;save();location.reload()}catch(err){alert('That backup file is not valid.')}};r.readAsText(f)}
+['mockDate','mathDate','fitDate'].forEach(id=>document.getElementById(id).value=today());
+updateHome();renderDaily();
+</script>
+</body></html>
